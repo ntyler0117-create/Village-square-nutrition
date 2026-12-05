@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Village Square — Nutrition &amp; Allergen Directory</title>
+  <style>
+    :root {
+      --navy: #33509B;
+      --navy-dark: #243970;
+      --slate: #3D5B72;
+      --steel: #73A2BF;
+      --bg: #F6F8FB;
+      --card: #FFFFFF;
+      --border: #D9E2EC;
+      --text: #1E293B;
+      --muted: #52606D;
+      --allergen-bg: #FEF2F2;
+      --allergen-text: #991B1B;
+      --allergen-border: #FECACA;
+      --tag-bg: #EFF6FF;
+      --tag-text: #1E40AF;
+      --tag-border: #BFDBFE;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 3rem;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--slate) 100%);
+      color: #FFFFFF;
+      padding: 1.5rem 1rem 1.25rem;
+      text-align: center;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12);
+    }
+
+    header .brand-kicker {
+      font-size: 0.75rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      opacity: 0.9;
+      margin-bottom: 0.25rem;
+    }
+
+    header h1 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      margin-bottom: 0.25rem;
+    }
+
+    header p {
+      font-size: 0.9rem;
+      opacity: 0.92;
+    }
+
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 1rem;
+    }
+
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      margin-bottom: 1rem;
+    }
+
+    .search-wrap {
+      position: relative;
+    }
+
+    .search-wrap input {
+      width: 100%;
+      padding: 0.72rem 2.4rem 0.72rem 0.9rem;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.95rem;
+      background: var(--card);
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .search-wrap input:focus {
+      border-color: var(--navy);
+    }
+
+    .clear-btn {
+      position: absolute;
+      right: 0.65rem;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 1.1rem;
+      cursor: pointer;
+      display: none;
+      padding: 0.2rem 0.4rem;
+    }
+
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .breadcrumb-hint {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 0.45rem;
+    }
+
+    .btn-sm {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--slate);
+      padding: 0.38rem 0.7rem;
+      border-radius: 7px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-sm:hover {
+      background: #EEF2F6;
+    }
+
+    /* Level 1: Menu Period (Breakfast / Lunch & Dinner) */
+    .tree-level-1 {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 0.85rem;
+      overflow: hidden;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+
+    .tree-level-1 > summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 1rem 1.1rem;
+      background: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      user-select: none;
+      border-bottom: 1px solid transparent;
+    }
+
+    .tree-level-1[open] > summary {
+      background: #F0F4F9;
+      border-bottom-color: var(--border);
+    }
+
+    .tree-level-1 > summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .l1-left {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+    }
+
+    .folder-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      background: var(--navy);
+      color: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .l1-title {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .l1-sub {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .chevron {
+      font-size: 0.85rem;
+      color: var(--slate);
+      transition: transform 0.18s ease;
+      flex-shrink: 0;
+    }
+
+    details[open] > summary .chevron {
+      transform: rotate(90deg);
+    }
+
+    .l1-body {
+      padding: 0.65rem 0.75rem 0.85rem 1.1rem;
+      background: #FAFBFD;
+    }
+
+    /* Level 2: Menu Subheading */
+    .tree-level-2 {
+      border-left: 2px solid var(--steel);
+      margin: 0.55rem 0;
+      padding-left: 0.75rem;
+    }
+
+    .tree-level-2 > summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 0.55rem 0.65rem;
+      border-radius: 8px;
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      user-select: none;
+    }
+
+    .tree-level-2[open] > summary {
+      background: #EFF5FA;
+      border-color: var(--steel);
+    }
+
+    .tree-level-2 > summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .l2-title {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.02rem;
+      font-weight: 700;
+      font-style: italic;
+      color: var(--slate);
+    }
+
+    .count-pill {
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--slate);
+      background: #E2E8F0;
+      padding: 0.15rem 0.5rem;
+      border-radius: 999px;
+      margin-left: 0.45rem;
+    }
+
+    .l2-body {
+      padding: 0.45rem 0 0.25rem 0.65rem;
+      border-left: 1.5px dashed #CBD5E1;
+      margin-left: 0.45rem;
+      margin-top: 0.35rem;
+    }
+
+    /* Level 3: Individual Dish */
+    .tree-level-3 {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 0.45rem;
+      overflow: hidden;
+    }
+
+    .tree-level-3 > summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 0.6rem 0.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      user-select: none;
+    }
+
+    .tree-level-3[open] > summary {
+      background: #F8FAFC;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .tree-level-3 > summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .dish-title {
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: var(--navy-dark);
+    }
+
+    .dish-meta {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-shrink: 0;
+    }
+
+    .cal-badge {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--slate);
+      background: #F1F5F9;
+      padding: 0.18rem 0.5rem;
+      border-radius: 6px;
+      border: 1px solid #E2E8F0;
+    }
+
+    .dish-card {
+      padding: 0.85rem;
+      font-size: 0.88rem;
+    }
+
+    .dish-desc {
+      font-style: italic;
+      color: var(--muted);
+      margin-bottom: 0.7rem;
+    }
+
+    .nutrition-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .nut-box {
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 0.45rem 0.6rem;
+    }
+
+    .nut-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .nut-val {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-top: 0.1rem;
+    }
+
+    .allergen-box {
+      background: var(--allergen-bg);
+      border: 1px solid var(--allergen-border);
+      color: var(--allergen-text);
+      padding: 0.55rem 0.7rem;
+      border-radius: 7px;
+      margin-bottom: 0.65rem;
+      font-size: 0.84rem;
+    }
+
+    .allergen-box.none {
+      background: #F0FDF4;
+      border-color: #BBF7D0;
+      color: #166534;
+    }
+
+    .tags-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      margin-bottom: 0.65rem;
+    }
+
+    .diet-tag {
+      background: var(--tag-bg);
+      border: 1px solid var(--tag-border);
+      color: var(--tag-text);
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 0.16rem 0.5rem;
+      border-radius: 999px;
+    }
+
+    .ingredients-box {
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 0.55rem 0.7rem;
+      font-size: 0.82rem;
+      color: #334155;
+    }
+
+    .ingredients-box strong {
+      color: var(--text);
+    }
+
+    .recipe-ref {
+      margin-top: 0.55rem;
+      font-size: 0.74rem;
+      color: #64748B;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.25rem;
+    }
+
+    .alt-note {
+      margin-top: 0.5rem;
+      padding-top: 0.5rem;
+      border-top: 1px dashed var(--border);
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    footer {
+      max-width: 780px;
+      margin: 1.5rem auto 0;
+      padding: 1rem;
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+    }
+
+    footer .advisory {
+      margin-bottom: 0.5rem;
+      color: #334155;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    #emptyState {
+      text-align: center;
+      padding: 2rem 1rem;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--muted);
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand-kicker">Catered Living • Ascension Living Alexian Village</div>
+    <h1>Village Square</h1>
+    <p>Interactive Menu Nutrition, Allergen &amp; Ingredient Directory</p>
+  </header>
+
+  <main class="container">
+    <div class="controls">
+      <div class="search-wrap">
+        <input type="search" id="searchInput" placeholder="Search dish, ingredient, or allergen (e.g., salmon, egg, wheat, gluten)..." aria-label="Search menu items" />
+        <button type="button" class="clear-btn" id="clearSearch" title="Clear search">&times;</button>
+      </div>
+      <div class="toolbar">
+        <span class="breadcrumb-hint">Tap a menu period &rarr; category &rarr; item to inspect details</span>
+        <div class="btn-group">
+          <button type="button" class="btn-sm" id="expandAllBtn">Expand All</button>
+          <button type="button" class="btn-sm" id="collapseAllBtn">Collapse All</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="directoryRoot"></div>
+    <div id="emptyState">No menu items matched your search. Try a different dish name, ingredient, or allergen.</div>
+  </main>
+
+  <footer>
+    <p class="advisory"><strong>Consumer Advisory:</strong> Consumption of raw or under-cooked meat, poultry, eggs or seafood may increase the risk of illness. Kitchen prepares items containing wheat, milk, eggs, soy, fish, shellfish, peanuts, tree nuts, and sesame.</p>
+    <p>Catered Living • Village Square Dining Directory</p>
+  </footer>
+
+  <script>
+    const MENU_DATA = [{"period": "Breakfast", "subtitle": "Served Daily • Made to Order", "sections": [{"name": "Sandwiches", "items": [{"name": "EGG OR MEAT ONLY", "price": "$2.20", "desc": "Add cheese for $0.50", "calories": "196 Cal", "rnum": "65449.19", "alt_rnums": ["2060.19", "608.66"], "recipe": {"recipe_num": "65449.19", "recipe_name": "TSS Scrambled Eggs, Plain", "portion_size": "1 serving(s)", "portion_weight_g": "58.97", "portion_weight_oz": "2.08", "allergens": "Contains Egg", "ingredients": "Liquid Egg^, Canola Oil", "diet_tags": ["Vegetarian", "Avoiding Gluten", "Compass Fit Entrée"], "source": "Touchpoint; TSS Patient Items > Acute, Catered Living"}, "alt_recipes": [{"recipe_num": "2060.19", "recipe_name": "TSS Sausage Patty, 2 oz", "portion_size": "1 each", "portion_weight_g": "56.699", "portion_weight_oz": "2.0", "allergens": "Contains Milk, Contains Mustard", "ingredients": "Pork Sausage^", "diet_tags": ["Avoiding Gluten", "Contains Pork"], "source": "Touchpoint; TSS Patient Items > Acute, Catered Living"}, {"recipe_num": "608.66", "recipe_name": "TSS Cooked Bacon 18/22 UNX", "portion_size": "1 slice", "portion_weight_g": "9.299", "portion_weight_oz": "0.328", "allergens": "None Listed", "ingredients": "Bacon^", "diet_tags": ["Contains Pork"], "source": "TSS Patient Items > Acute, Catered Living; TSS Retail Program-Signature Concepts > Breakfast at the Grill, Grill and Co., Market Street Deli; Touchpoint > Unox"}]}, {"name": "EGG & MEAT", "price": "$4.00", "desc": "Choice of Bacon or Sausage with Egg", "calories": "253 Cal", "rnum": "4548.5", "alt_rnums": ["4548.3"], "recipe": {"recipe_num": "4548.5", "recipe_name": "TSS Scrambled Egg with Sausage on Biscuit", "portion_size": "1 sandwich", "portion_weight_g": "155.95", "portion_weight_oz": "5.501", "allergens": "Contains Egg, Contains Milk, Contains Mustard, Contains Wheat", "ingredients": "Biscuit^, Pork Sausage^, Egg^, Canola Oil", "diet_tags": ["Contains Pork"], "source": "Touchpoint"}, "alt_recipes": [{"recipe_num": "4548.3", "recipe_name": "TSS Scrambled Egg with Bacon on Biscuit", "portion_size": "1 sandwich", "portion_weight_g": "108.55", "portion_weight_oz": "3.829", "allergens": "Contains Egg, Contains Milk, Contains Wheat", "ingredients": "Biscuit^, Egg^, Bacon^, Canola Oil", "diet_tags": ["Contains Pork"], "source": "Touchpoint"}]}, {"name": "EGG, MEAT & CHEESE", "price": "$4.50", "desc": "Choose between Bacon, or Sausage on White, Wheat, Rye, English Muffin or Biscuit. American, Cheddar, Swiss, Provolone Cheese", "calories": "310 Cal", "rnum": "142025.7", "alt_rnums": ["142025.6", "32060.2"], "recipe": {"recipe_num": "142025.7", "recipe_name": "TSS Sausage, Egg and Cheese English Muffin", "portion_size": "1 sandwich", "portion_weight_g": "180.931", "portion_weight_oz": "6.382", "allergens": "Contains Egg, Contains Milk, Contains Soy, Contains Mustard, Contains Wheat", "ingredients": "English Muffin^, Pork Sausage^, Egg, Cheddar Cheese^, Canola Oil", "diet_tags": ["Contains Pork"], "source": "Touchpoint"}, "alt_recipes": [{"recipe_num": "142025.6", "recipe_name": "TSS Bacon, Egg and Cheese English Muffin", "portion_size": "1 sandwich", "portion_weight_g": "142.829", "portion_weight_oz": "5.038", "allergens": "Contains Egg, Contains Milk, Contains Soy, Contains Wheat", "ingredients": "English Muffin^, Egg, Bacon^, Cheddar Cheese^, Canola Oil", "diet_tags": ["Contains Pork"], "source": "Touchpoint"}, {"recipe_num": "32060.2", "recipe_name": "TSS Bacon, Egg and Cheese Biscuit", "portion_size": "1 serving(s)", "portion_weight_g": "128.372", "portion_weight_oz": "4.528", "allergens": "Contains Egg, Contains Milk, Contains Wheat", "ingredients": "Biscuit Dough^, Egg^, Bacon^, American Cheese^", "diet_tags": ["Contains Pork"], "source": "Touchpoint"}]}]}, {"name": "Pancakes", "items": [{"name": "PANCAKES", "price": "$2.50", "desc": "Traditional griddle buttermilk pancakes", "calories": "167 Cal", "rnum": "616.103", "alt_rnums": [], "recipe": {"recipe_num": "616.103", "recipe_name": "TSS Buttermilk Pancakes", "portion_size": "2 each", "portion_weight_g": "97.698", "portion_weight_oz": "3.446", "allergens": "Contains Egg, Contains Milk, Contains Soy, Contains Wheat", "ingredients": "Water, Pancake Mix^, Cooking Spray^", "diet_tags": ["Vegetarian", "Compass Fit Entrée"], "source": "Touchpoint; TSS Patient Items > Acute, Catered Living"}, "alt_recipes": []}, {"name": "1 TOPPING", "price": "$3.00", "desc": "Choice of Blueberries, Chocolate Chips, or Pecans", "calories": "237 Cal", "rnum": "617.24", "alt_rnums": [], "recipe": {"recipe_num": "617.24", "recipe_name": "TSS Blueberry Pancakes", "portion_size": "2 each", "portion_weight_g": "111.106", "portion_weight_oz": "3.919", "allergens": "Contains Egg, Contains Milk, Contains Soy, Contains Wheat", "ingredients": "Water, Pancake Mix^, Blueberries", "diet_tags": ["Vegetarian", "Compass Fit Entrée"], "source": "TSS Patient Items > Acute, Catered Living"}, "alt_recipes": []}, {"name": "2 TOPPINGS", "price": "$3.50", "desc": "Choice of any two: Blueberries, Chocolate Chips, or Pecans", "calories": "284 Cal", "rnum": "617.24", "alt_rnums": [], "recipe": {"recipe_num": "617.24", "recipe_name": "TSS Blueberry Pancakes", "portion_size": "2 each", "portion_weight_g": "111.106", "portion_weight_oz": "3.919", "allergens": "Contains Egg, Contains Milk, Contains Soy, Contains Wheat", "ingredients": "Water, Pancake Mix^, Blueberries", "diet_tags": ["Vegetarian", "Compass Fit Entrée"], "source": "TSS Patient Items > Acute, Catered Living"}, "alt_recipes": []}]}, {"name": "Omelets", "items": [{"name": "CHEESE OMELET", "price": "$3.30", "desc": "Fluffy omelet folded with melted cheese", "calories": "265 Cal", "rnum": "26151.11", "alt_rnums": [], "recipe": {"recipe_num": "26151.11", "recipe_name": "TSS Cheese Omelet", "portion_size": "5 oz portion", "portion_weight_g": "142.748", "portion_weight_oz": "5.035", "allergens": "Contains Egg, Contains Milk", "ingredients": "Liquid Egg^, 2% Cottage Cheese^, Cheddar Cheese^, Lowfat Milk^, Cooking Spray^", "diet_tags": ["Vegetarian", "Avoiding Gluten"], "source": "Touchpoint"}, "alt_recipes": []}, {"name": "VEGGIE & CHEESE", "price": "$5.75", "desc": "Cheese, Tomatoes, Onions", "calories": "328 Cal", "rnum": "164581.3", "alt_rnums": [], "recipe": {"recipe_num": "164581.3", "recipe_name": "TSS  Vegetable Omelet", "portion_size": "1 serving(s)", "portion_weight_g": "126.845", "portion_weight_oz": "4.474", "allergens": "Contains Egg, Contains Milk", "ingredients": "Liquid Egg^, 2% Cottage Cheese^, Whole Milk Mozzarella Cheese^, Yellow Onions, Green Bell Peppers, Red Bell Peppers, Lowfat Milk^, Cooking Spray^, Spinach", "diet_tags": ["Vegetarian", "Avoiding Gluten", "Compass Fit Entrée"], "source": "Touchpoint; TSS Patient Items > Catered Living"}, "alt_recipes": []}, {"name": "MEAT & CHEESE", "price": "$5.25", "desc": "Cheese, Bacon, Sausage", "calories": "386 Cal", "rnum": "26155.6", "alt_rnums": [], "recipe": {"recipe_num": "26155.6", "recipe_name": "TSS  Ham and Cheese Omelet", "portion_size": "7 oz portion", "portion_weight_g": "171.097", "portion_weight_oz": "6.035", "allergens": "Contains Egg, Contains Milk", "ingredients": "Liquid Egg^, 2% Cottage Cheese^, Cheddar Cheese^, Ham^, Lowfat Milk^, Cooking Spray^", "diet_tags": ["Contains Pork"], "source": "Touchpoint; TSS Patient Items > Acute, Bridge, Catered Living"}, "alt_recipes": []}, {"name": "WESTERN", "price": "$5.75", "desc": "Cheddar Cheese, Green Peppers, Onions, Sausage & Salsa Upon Request. American, Cheddar, Swiss, Provolone Cheese", "calories": "449 Cal", "rnum": "26155.5", "alt_rnums": [], "recipe": {"recipe_num": "26155.5", "recipe_name": "TSS Denver Omelet", "portion_size": "7 oz portion", "portion_weight_g": "190.722", "portion_weight_oz": "6.728", "allergens": "Contains Egg, Contains Milk", "ingredients": "Liquid Egg^, 2% Cottage Cheese^, Cheddar Cheese^, Green Bell Peppers, Yellow Onions, Ham^, Tomatoes, Lowfat Milk^, Canola Oil, Kosher Salt^", "diet_tags": ["Contains Pork"], "source": "Touchpoint; TSS Patient Items > Acute, Bridge, Catered Living"}, "alt_recipes": []}]}, {"name": "Make a Plate", "items": [{"name": "TWO EGGS ANY STYLE", "price": "$2.20", "desc": "Add cheese for $0.50", "calories": "194 Cal", "rnum": "145410.1", "alt_rnums": ["65449.19"], "recipe": {"recipe_num": "145410.1", "recipe_name": "TSS Core Scrambled Eggs (EC7) UNX", "portion_size": "4 oz portion", "portion_weight_g": "119.126", "portion_weight_oz": "4.202", "allergens": "Contains Egg, Contains Milk", "ingredients": "Liquid Egg^, 2% Cottage Cheese^, Lowfat Milk^, Canola Oil", "diet_tags": ["Vegetarian", "Compass Fit Entrée"], "source": "Touchpoint; TSS Patient Items > Acute, Catered Living; TSS Retail Program-Signature Concepts > Breakfast at the Grill, Grill and Co."}, "alt_recipes": [{"recipe_num": "65449.19", "recipe_name": "TSS Scrambled Eggs, Plain", "portion_size": "1 serving(s)", "portion_weight_g": "58.97", "portion_weight_oz": "2.08", "allergens": "Contains Egg", "ingredients": "Liquid Egg^, Canola Oil", "diet_tags": ["Vegetarian", "Avoiding Gluten", "Compass Fit Entrée"], "source": "Touchpoint; TSS Patient Items > Acute, Catered Living"}]}, {"name": "TWO PIECES OF TOAST", "price": "$1.10", "desc": "White, Wheat, Rye or Cinnamon Raisin", "calories": "220 Cal", "rnum": "1129.14", "alt_rnums": ["114509.2"], "recipe": {"recipe_num": "1129.14", "recipe_name": "TSS Whole Wheat Toast", "portion_size": "1 slice", "portion_weight_g": "28.35", "portion_weight_oz": "1.0", "allergens": "Contains Egg, Contains Milk, Contains Soy, Contains Wheat, Contains Sesame, Contains Tree Nuts", "ingredients": "Whole Wheat Bread^", "diet_tags": ["Vegetarian", "Compass Fit Dessert & Bakery, Compass Fit Side"], "source": "Touchpoint; TSS Patient Items > Catered Living"}, "alt_recipes": [{"recipe_num": "114509.2", "recipe_name": "TSS White Toast", "portion_size": "1 slice", "portion_weight_g": "28.35", "portion_weight_oz": "1.0", "allergens": "Contains Egg, Contains Soy, Contains Wheat, Contains Sesame, Contains Tree Nuts", "ingredients": "White Bread^", "diet_tags": ["Vegetarian", "Compass Fit Dessert & Bakery, Compass Fit Side"], "source": "Touchpoint; TSS Patient Items > Acute"}]}, {"name": "ENGLISH MUFFIN", "price": "$1.50", "desc": "Toasted English muffin", "calories": "150 Cal", "rnum": "63633.7", "alt_rnums": ["235515"], "recipe": {"recipe_num": "63633.7", "recipe_name": "TSS English Muffin, Whole Wheat, 2 oz", "portion_size": "1 each", "portion_weight_g": "56.699", "portion_weight_oz": "2.0", "allergens": "Contains Milk, Contains Soy, Contains Wheat, Contains Tree Nuts", "ingredients": "Whole Wheat English Muffin^", "diet_tags": ["Vegetarian", "Whole Grain", "Compass Fit Dessert & Bakery, Compass Fit Side"], "source": "Touchpoint; TSS Patient Items > Catered Living"}, "alt_recipes": [{"recipe_num": "235515", "recipe_name": "TSS English Muffin", "portion_size": "1 each", "portion_weight_g": "56.699", "portion_weight_oz": "2.0", "allergens": "Contains Egg, Contains Milk, Contains Soy, Contains Wheat", "ingredients": "English Muffin^", "diet_tags": ["Vegetarian", "Compass Fit Dessert & Bakery, Compass Fit Side"], "source": "Touchpoint; TSS Retail Program-Signature Concepts > Breakfast at the Grill"}]}, {"name": "HASH BROWNS", "price": "$2.75", "desc": "Crispy golden hash browns", "calories": "185 Cal", "rnum": "552.21", "alt_rnums": [], "recipe": {"recipe_num": "552.21", "recipe_name": "TSS Crispy Hashbrowns", "portion_size": "1/2 cup", "portion_weight_g": "103.374", "portion_weight_oz": "3.646", "allergens": "None Listed", "ingredients": "Potatoes, Yellow Onions, Canola Oil, Parsley, Kosher Salt^, Black Pepper", "diet_tags": ["Vegan", "Vegetarian", "Avoiding Gluten", "Compass Fit Side"], "source": "Touchpoint; TSS Patient Items > Catered Living"}, "alt_recipes": []}, {"name": "GRITS", "price": "$2.50", "desc": "Add Cheese for $0.50", "calories": "121 Cal", "rnum": "612.5", "alt_rnums": ["11163.8"], "recipe": {"recipe_num": "612.5", "recipe_name": "TSS Grits", "portion_size": "1 ladle-4oz", "portion_weight_g": "139.167", "portion_weight_oz": "4.909", "allergens": "None Listed", "ingredients": "Water, Grits^, Kosher Salt^", "diet_tags": ["Vegan", "Vegetarian", "Compass Fit Entrée, Compass Fit Side"], "source": "Touchpoint; TSS Patient Items > Acute, Catered Living"}, "alt_recipes": [{"recipe_num": "11163.8", "recipe_name": "TSS Cheese Grits (EC7 Suitable) UNX", "portion_size": "1 ladle-6oz", "portion_weight_g": "223.856", "portion_weight_oz": "7.896", "allergens": "Contains Milk", "ingredients": "Water, Grits^, Cheddar Cheese^, Kosher Salt^", "diet_tags": ["Vegetarian"], "source": "TSS Patient Items > Acute, Catered Living; Touchpoint > Unox"}]}, {"name": "FRUIT CUP", "price": "$2.00", "desc": "Fresh seasonal fruit cup", "calories": "61 Cal", "rnum": "5251.25", "alt_rnums": [], "recipe": {"recipe_num": "5251.25", "recipe_name": "TSS Fresh Fruit Cup", "portion_size": "1/2 cup", "portion_weight_g": "79.388", "portion_weight_oz": "2.8", "allergens": "None Listed", "ingredients": "Honeydew Melon, Grapes, Cantaloupe, Strawberries", "diet_tags": ["Vegan", "Vegetarian", "Avoiding Gluten", "Compass Fit Side"], "source": "Touchpoint; TSS Patient Items > Acute, Catered Living"}, "alt_recipes": []}, {"name": "TWO STRIPS OF BACON OR TWO SAUSAGE", "price": "$2.50", "desc": "Choice of two crispy bacon strips or two sausage links/patties", "calories": "243 Cal", "rnum": "2060.19", "alt_rnums": ["608.66"], "recipe": {"recipe_num": "2060.19", "recipe_name": "TSS Sausage Patty, 2 oz", "portion_size": "1 each", "portion_weight_g": "56.699", "portion_weight_oz": "2.0", "allergens": "Contains Milk, Contains Mustard", "ingredients": "Pork Sausage^", "diet_tags": ["Avoiding Gluten", "Contains Pork"], "source": "Touchpoint; TSS Patient Items > Acute, Catered Living"}, "alt_recipes": [{"recipe_num": "608.66", "recipe_name": "TSS Cooked Bacon 18/22 UNX", "portion_size": "1 slice", "portion_weight_g": "9.299", "portion_weight_oz": "0.328", "allergens": "None Listed", "ingredients": "Bacon^", "diet_tags": ["Contains Pork"], "source": "TSS Patient Items > Acute, Catered Living; TSS Retail Program-Signature Concepts > Breakfast at the Grill, Grill and Co., Market Street Deli; Touchpoint > Unox"}]}, {"name": "SMALL PLAIN OATMEAL", "price": "$2.50", "desc": "Warm rolled oats", "calories": "71 Cal", "rnum": "614.12", "alt_rnums": [], "recipe": {"recipe_num": "614.12", "recipe_name": "TSS Oatmeal (EC7, SB6, MM5)", "portion_size": "1 ladle-4oz", "portion_weight_g": "150.898", "portion_weight_oz": "5.323", "allergens": "Contains Wheat", "ingredients": "Water, Oatmeal, Kosher Salt^", "diet_tags": ["Vegan", "Vegetarian", "Compass Fit Entrée, Compass Fit Side"], "source": "Touchpoint; TSS Patient Items > Acute, Catered Living; TSS Retail Program-Central Kitchen > Brunch Club"}, "alt_recipes": []}, {"name": "LARGE PLAIN OATMEAL", "price": "$3.00", "desc": "Hearty bowl of warm rolled oats", "calories": "107 Cal", "rnum": "1349.2", "alt_rnums": [], "recipe": {"recipe_num": "1349.2", "recipe_name": "TSS Oatmeal (LS) (MM5, SB6, EC7 suitable)", "portion_size": "1 ladle-6oz", "portion_weight_g": "225.846", "portion_weight_oz": "7.966", "allergens": "Contains Wheat", "ingredients": "Water, Oatmeal", "diet_tags": ["Vegan", "Vegetarian", "Whole Grain", "Compass Fit Entrée, Compass Fit Side"], "source": "Touchpoint; TSS Patient Items > Acute, Catered Living"}, "alt_recipes": []}, {"name": "LOADED OATMEAL", "price": "sm $2.75 / lg $3.50", "desc": "Cinnamon, Brown Sugar, Raisins & Pecan", "calories": "sm 195 Cal / lg 231 Cal", "rnum": "8100.4", "alt_rnums": [], "recipe": {"recipe_num": "8100.4", "recipe_name": "TSS Maple Brown Sugar Oatmeal (EC7, GF)", "portion_size": "1 ladle-6oz", "portion_weight_g": "196.729", "portion_weight_oz": "6.939", "allergens": "Contains Wheat", "ingredients": "Water, Water, Oatmeal, Pancake & Waffle Syrup^, Light Brown Sugar^, Cinnamon, Kosher Salt^", "diet_tags": ["Vegan", "Vegetarian"], "source": "Touchpoint; TSS Patient Items > Catered Living"}, "alt_recipes": []}, {"name": "Fruit Bowl", "price": "$3.00", "desc": "Large fresh seasonal fruit bowl", "calories": "82 Cal", "rnum": "30963.13", "alt_rnums": [], "recipe": {"recipe_num": "30963.13", "recipe_name": "TSS Fresh Fruit Salad", "portion_size": "1 cup", "portion_weight_g": "136.078", "portion_weight_oz": "4.8", "allergens": "None Listed", "ingredients": "Cantaloupe, Honeydew Melon, Pineapple, Grapes, Strawberries", "diet_tags": ["Vegan", "Vegetarian", "Avoiding Gluten", "Compass Fit Side"], "source": "Touchpoint"}, "alt_recipes": []}, {"name": "Sliced Tomatoes", "price": "$1.20", "desc": "Fresh sliced ripe tomatoes", "calories": "11 Cal", "rnum": "57721.6", "alt_rnums": [], "recipe": {"recipe_num": "57721.6", "recipe_name": "TSS Tomato, 5x6, Fresh, Sliced", "portion_size": "1 slice", "portion_weight_g": "13.987", "portion_weight_oz": "0.493", "allergens": "None Listed", "ingredients": "Tomatoes", "diet_tags": ["Vegan", "Vegetarian", "Avoiding Gluten", "Compass Fit Side"], "source": "Touchpoint; TSS Patient Items > Acute"}, "alt_recipes": []}]}]}, {"period": "Lunch & Dinner", "subtitle": "All Sandwiches and Baskets are Served with One Side Item", "sections": [{"name": "Pizza from the Oven", "items": [{"name": "ULTIMATE VEGGIE", "price": "$7.00", "desc": "Marinara, Black Olives, Tomatoes, Onions, Peppers, Mushrooms, Mozzarella", "calories": "571 Cal", "rnum": "119034.64", "alt_rnums": [], "recipe": {"recipe_num": "119034.64", "recipe_name": "TSS Veg Out Pizza 9 in.", "portion_size": "1 each", "portion_weight_g": "299.938", "portion_weight_oz": "10.58", "allergens": "Contains Egg, Contains Milk, Contains Soy, Contains Wheat, Contains Sesame", "ingredients": "Pizza Dough^, No Added Salt Tomatoes^, Part Skim Mozzarella Cheese^, Black Olives^, Mushrooms, Cooking Spray^, Spinach, Parmesan Cheese^, Garlic, Red Pepper, Oregano", "diet_tags": ["Vegetarian"], "source": "Touchpoint; TSS Retail Program-Signature Concepts > La Cucina"}, "alt_recipes": []}, {"name": "*CHICKEN BACON RANCH", "price": "$7.00", "desc": "Chipotle Ranch, Chicken, Bacon, Onions, Mozzarella", "calories": "711 Cal", "rnum": "16120.23", "alt_rnums": [], "recipe": {"recipe_num": "16120.23", "recipe_name": "TSS Chicken Bacon White Pizza 16 \"", "portion_size": "1 slice", "portion_weight_g": "254.554", "portion_weight_oz": "8.979", "allergens": "Contains Egg, Contains Milk, Contains Soy, Contains Mustard, Contains Wheat, Contains Sulphites", "ingredients": "Pizza Dough^, Bacon^, Chicken Breast^, Whole Milk Mozzarella Cheese^, Part Skim Ricotta Cheese^, Part Skim Mozzarella Cheese^, Italian Dressing^, Parmesan Cheese^, Parmesan Cheese^, Canola Oil, Lemon Juice^, Thyme, Garlic, Salt Free Garlic Herb Seasoning^, Granulated Onion, Lemon, Oregano, Black Pepper, Red Pepper", "diet_tags": ["Contains Pork"], "source": "Touchpoint; TSS Retail Program-Signature Concepts > La Cucina"}, "alt_recipes": []}, {"name": "CHEESE LOVERS", "price": "$7.00", "desc": "Marinara, Mozzarella, Provolone, Parmesan", "calories": "483 Cal", "rnum": "15554.30", "alt_rnums": ["4970.14"], "recipe": {"recipe_num": "15554.30", "recipe_name": "TSS 4 Cheese White Pizza 9\"", "portion_size": "1 each", "portion_weight_g": "365.741", "portion_weight_oz": "12.901", "allergens": "Contains Egg, Contains Milk, Contains Soy, Contains Mustard, Contains Wheat, Contains Sesame, Contains Sulphites", "ingredients": "Pizza Dough^, Whole Milk Mozzarella Cheese^, Part Skim Ricotta Cheese^, Part Skim Mozzarella Cheese^, Parmesan Cheese^, Canola Oil, Parmesan Cheese^, Lemon Juice^, Thyme, Garlic, Salt Free Garlic Herb Seasoning^, Granulated Onion, Lemon, Oregano, Black Pepper, Red Pepper", "diet_tags": ["Vegetarian"], "source": "Touchpoint; TSS Retail Program-Signature Concepts > La Cucina"}, "alt_recipes": [{"recipe_num": "4970.14", "recipe_name": "TSS Cheese Pizza, 5.5 oz", "portion_size": "1 each", "portion_weight_g": "147.419", "portion_weight_oz": "5.2", "allergens": "Contains Milk, Contains Soy, Contains Mustard, Contains Wheat", "ingredients": "Cheese Pizza^", "diet_tags": ["Vegetarian"], "source": "Touchpoint; TSS Patient Items > Acute, Catered Living"}]}, {"name": "BUILD YOUR OWN", "price": "Up to 3 Toppings $7.00 | Add'l $0.50", "desc": "Toppings: Pepperoni, Sausage, Chicken, Bacon, Olives, Tomatoes, Onions, Mushrooms, Peppers", "calories": "780 Cal", "rnum": "16127.10", "alt_rnums": [], "recipe": {"recipe_num": "16127.10", "recipe_name": "TSS The Works Pizza 9 \"", "portion_size": "1 each", "portion_weight_g": "418.044", "portion_weight_oz": "14.746", "allergens": "Contains Egg, Contains Milk, Contains Soy, Contains Mustard, Contains Wheat, Contains Sesame", "ingredients": "Pizza Dough^, Whole Milk Mozzarella Cheese^, Tomatoes^, Italian Sausage^, Pepperoni^, Black Olives^, Green Bell Peppers, Red Onions, Parmesan Cheese^, Canola Oil, Garlic, Oregano, Red Pepper", "diet_tags": ["Contains Pork"], "source": "Touchpoint; TSS Retail Program-Signature Concepts > La Cucina"}, "alt_recipes": []}]}, {"name": "Cold Sandwiches", "items": [{"name": "PIMENTO CHEESE", "price": "$6.50", "desc": "Homemade Pimento Cheese, Your choice of bread (Served with One Side Item)", "calories": "703 Cal", "rnum": "70681.15", "alt_rnums": [], "recipe": {"recipe_num": "70681.15", "recipe_name": "TSS Pimento Cheese Sandwich", "portion_size": "1 sandwich", "portion_weight_g": "269.044", "portion_weight_oz": "9.49", "allergens": "Contains Egg, Contains Milk, Contains Soy, Contains Wheat, Contains Sesame, Contains Sulphites, Contains Tree Nuts", "ingredients": "Sourdough Bread^, Cream Cheese^, Bacon^, Cheddar Cheese^, Tomatoes, Lettuce Leaf, Roasted Red Peppers^, Lemon Juice^, Sriracha Hot Sauce^, Kosher Salt^, Black Pepper", "diet_tags": ["Contains Pork"], "source": "Touchpoint"}, "alt_recipes": []}, {"name": "TUNA SALAD", "price": "$6.50", "desc": "Homemade Tuna Salad, LTO, Your choice of bread (Served with One Side Item)", "calories": "441 Cal", "rnum": "140727.15", "alt_rnums": ["30323.17"], "recipe": {"recipe_num": "140727.15", "recipe_name": "TSS Deli Style Tuna Salad Sandwich", "portion_size": "1 sandwich", "portion_weight_g": "256.44", "portion_weight_oz": "9.046", "allergens": "Contains Egg, Contains Fish, Contains Milk, Contains Soy, Contains Mustard, Contains Wheat, Contains Sesame, Contains Tree Nuts", "ingredients": "Tuna^, Multigrain Bread^, Tomatoes, Red Onions, Mayonnaise^, Lettuce Leaf, Celery, Red Onions, Lemon Juice, Kosher Salt^, Black Pepper", "diet_tags": ["Compass Fit Full Meal with Grain, Compass Fit Full Meal with Protein"], "source": "Touchpoint; TSS Retail Program-Signature Concepts > Market Street Deli"}, "alt_recipes": [{"recipe_num": "30323.17", "recipe_name": "TSS Tuna Salad, Fortified Foods", "portion_size": "1/2 cup", "portion_weight_g": "187.142", "portion_weight_oz": "6.601", "allergens": "Contains Egg, Contains Fish, Contains Milk, Contains Mustard", "ingredients": "Tuna^, Egg, Evaporated Milk^, Mayonnaise^, Celery, Yellow Mustard^, Black Pepper", "diet_tags": ["Compass Fit Entrée"], "source": "Touchpoint; TSS Patient Items > Acute, Catered Living"}]}, {"name": "CHICKEN SALAD", "price": "$6.50", "desc": "Homemade Chicken Salad, LTO, Your choice of bread (Served with One Side Item)", "calories": "515 Cal", "rnum": "195931", "alt_rnums": ["83623.4"], "recipe": {"recipe_num": "195931", "recipe_name": "TSS Chicken Salad Sandwich on Wheat", "portion_size": "1 sandwich", "portion_weight_g": "222.096", "portion_weight_oz": "7.834", "allergens": "Contains Egg, Contains Milk, Contains Soy, Contains Mustard, Contains Wheat, Contains Sesame, Contains Tree Nuts", "ingredients": "Diced Chicken^, Multigrain Bread^, Tomatoes, Mayonnaise^, Lettuce Leaf, Celery, Lemon Juice, Kosher Salt^, Black Pepper", "diet_tags": [], "source": "Touchpoint; TSS Patient Items > Acute, Catered Living"}, "alt_recipes": [{"recipe_num": "83623.4", "recipe_name": "TSS Chicken Salad (CL)", "portion_size": "6 ounce", "portion_weight_g": "177.809", "portion_weight_oz": "6.272", "allergens": "Contains Egg", "ingredients": "Diced Chicken^, Pickle Relish^, Red Onions, Mayonnaise^, Celery, Red Peppers^", "diet_tags": [], "source": "Touchpoint; TSS Patient Items > Catered Living"}]}, {"name": "*BLT", "price": "$5.00", "desc": "Bacon, Lettuce, Tomato, Your choice of bread (Served with One Side Item)", "calories": "761 Cal", "rnum": "41754.7", "alt_rnums": [], "recipe": {"recipe_num": "41754.7", "recipe_name": "TSS Classic BLT", "portion_size": "1 sandwich", "portion_weight_g": "204.752", "portion_weight_oz": "7.222", "allergens": "Contains Egg, Contains Milk, Contains Soy, Contains Mustard, Contains Wheat, Contains Sesame, Contains Tree Nuts", "ingredients": "Bacon^, Sourdough Bread^, Tomatoes, Lettuce Leaf, Mayonnaise^, Basil, Lemon", "diet_tags": ["Contains Pork"], "source": "Touchpoint; TSS Retail Program-Signature Concepts > Market Street Deli"}, "alt_recipes": []}]}, {"name": "Baskets", "items": [{"name": "*CHICKEN TENDERS BASKET", "price": "$6.00", "desc": "Served with One Side Item", "calories": "552 Cal", "rnum": "7904.7", "alt_rnums": ["1084.31"], "recipe": {"recipe_num": "7904.7", "recipe_name": "TSS Chicken Tender Basket", "portion_size": "1 each", "portion_weight_g": "347.377", "portion_weight_oz": "12.253", "allergens": "Contains Mustard, Contains Wheat", "ingredients": "Breaded Chicken^, French Fries^, Barbecue Sauce^, Seasoned Salt^", "diet_tags": [], "source": "Touchpoint; TSS Retail Program-Signature Concepts > Grill and Co."}, "alt_recipes": [{"recipe_num": "1084.31", "recipe_name": "TSS Chicken Tenders, Baked", "portion_size": "1 plate", "portion_weight_g": "129.274", "portion_weight_oz": "4.56", "allergens": "Contains Mustard, Contains Wheat", "ingredients": "Breaded Chicken^", "diet_tags": [], "source": "Touchpoint; TSS Patient Items > Acute, Catered Living"}]}, {"name": "HOT DOG BASKET", "price": "$6.00", "desc": "Served with One Side Item", "calories": "503 Cal", "rnum": "236938", "alt_rnums": [], "recipe": {"recipe_num": "236938", "recipe_name": "TSS Hot Dog", "portion_size": "1 serving(s)", "portion_weight_g": "113.398", "portion_weight_oz": "4.0", "allergens": "None Listed", "ingredients": "Beef Hot Dog^", "diet_tags": [], "source": "Touchpoint, TSS Retail Program-Central Kitchen; TSS Retail Program-Signature Concepts > Grill and Co."}, "alt_recipes": []}, {"name": "FRIED FISH BASKET", "price": "$6.00", "desc": "Served with One Side Item", "calories": "474 Cal", "rnum": "97486", "alt_rnums": ["446.30"], "recipe": {"recipe_num": "97486", "recipe_name": "TSS Fried Fish and Chips", "portion_size": "1 each", "portion_weight_g": "522.748", "portion_weight_oz": "18.439", "allergens": "Contains Egg, Contains Fish, Contains Wheat", "ingredients": "Potatoes, Haddock^, Seltzer Soda^, All Purpose Flour^, Cornstarch, Liquid Egg^, Baking Powder^, Kosher Salt^, Black Pepper", "diet_tags": [], "source": "Touchpoint"}, "alt_recipes": [{"recipe_num": "446.30", "recipe_name": "TSS Crispy Fried Fish", "portion_size": "1 each", "portion_weight_g": "156.46", "portion_weight_oz": "5.519", "allergens": "Contains Egg, Contains Fish, Contains Milk, Contains Wheat", "ingredients": "Whiting, Whole Milk, All Purpose Flour^, Liquid Egg^, Baking Powder^, Ground Paprika^, Kosher Salt^, Black Pepper", "diet_tags": ["Compass Fit Entrée, Compass Fit Full Meal with Grain, Compass Fit Full Meal with Protein"], "source": "Touchpoint; TSS Patient Items > Catered Living"}]}]}, {"name": "Salads", "items": [{"name": "CREAMY CAESAR", "price": "sm $4.00 / lg $7.00", "desc": "Romaine Hearts, Parmesan Cheese, Croutons, Caesar Dressing", "calories": "sm 195 Cal / lg 360 Cal", "rnum": "14571.5", "alt_rnums": ["34142.4"], "recipe": {"recipe_num": "14571.5", "recipe_name": "TSS Small Caesar Salad (PT)", "portion_size": "1 each", "portion_weight_g": "111.289", "portion_weight_oz": "3.926", "allergens": "Contains Milk, Contains Soy, Contains Wheat, Contains Tree Nuts", "ingredients": "Chopped Lettuce, Tomatoes, French Baguette^, Parmesan Cheese^, Canola Oil, Garlic, Black Pepper, Kosher Salt^", "diet_tags": ["Vegetarian", "Compass Fit Side"], "source": "Touchpoint; TSS Patient Items > Acute, Catered Living"}, "alt_recipes": [{"recipe_num": "34142.4", "recipe_name": "TSS Caesar Salad", "portion_size": "1 each", "portion_weight_g": "268.945", "portion_weight_oz": "9.487", "allergens": "Contains Egg, Contains Milk, Contains Soy, Contains Mustard, Contains Wheat, Contains Tree Nuts", "ingredients": "Chopped Lettuce, Creamy Caesar Dressing^, Tomatoes, Parmesan Cheese^, French Baguette^, Canola Oil, Garlic, Black Pepper, Kosher Salt^", "diet_tags": [], "source": "Touchpoint; TSS Retail Program-Signature Concepts > Seed and Sprout"}]}, {"name": "CHICKEN OR TUNA SALAD PLATTER", "price": "$6.50", "desc": "Chicken Salad or Tuna Salad, Romaine Lettuce, Tomato", "calories": "260 Cal", "rnum": "7856.6", "alt_rnums": ["30323.17"], "recipe": {"recipe_num": "7856.6", "recipe_name": "TSS Chicken Salad with Fresh Vegetables Bowl", "portion_size": "1 plate", "portion_weight_g": "246.861", "portion_weight_oz": "8.708", "allergens": "Contains Egg, Contains Mustard", "ingredients": "Diced Chicken^, Tomatoes, Celery, Endive, Red Onions, Mayonnaise^, Carrots, Green Bell Peppers, Celery, Lemon Juice, Kosher Salt^, Black Pepper", "diet_tags": ["Compass Fit Entrée"], "source": "Touchpoint; TSS Patient Items > Catered Living"}, "alt_recipes": [{"recipe_num": "30323.17", "recipe_name": "TSS Tuna Salad, Fortified Foods", "portion_size": "1/2 cup", "portion_weight_g": "187.142", "portion_weight_oz": "6.601", "allergens": "Contains Egg, Contains Fish, Contains Milk, Contains Mustard", "ingredients": "Tuna^, Egg, Evaporated Milk^, Mayonnaise^, Celery, Yellow Mustard^, Black Pepper", "diet_tags": ["Compass Fit Entrée"], "source": "Touchpoint; TSS Patient Items > Acute, Catered Living"}]}, {"name": "ALEXIAN HOUSE SALAD", "price": "$7.00", "desc": "Lettuce Mix, Boiled Egg, Diced Tomatoes, Bacon, Cheddar, Onions, Croutons", "calories": "347 Cal", "rnum": "681.3", "alt_rnums": [], "recipe": {"recipe_num": "681.3", "recipe_name": "TSS House Salad", "portion_size": "1 plate", "portion_weight_g": "211.398", "portion_weight_oz": "7.457", "allergens": "Contains Egg, Contains Milk", "ingredients": "Lettuce, Cabbage, Carrots, Green Peas, Endive, Egg, Part Skim Mozzarella Cheese^, Radish, Celery, Green Onions", "diet_tags": ["Vegetarian", "Avoiding Gluten", "Compass Fit Entrée, Compass Fit Full Meal with Protein, Compass Fit Full Meal with Vegetable"], "source": "Touchpoint; TSS Patient Items > Catered Living"}, "alt_recipes": []}]}, {"name": "Add on to Salads ($3.00)", "items": [{"name": "*Grilled Chicken", "price": "$3.00", "desc": "Salad protein add-on", "calories": "See Recipe Details", "rnum": "30322.3", "alt_rnums": [], "recipe": {"recipe_num": "30322.3", "recipe_name": "TSS Grilled Chicken Breast (PT)", "portion_size": "1 each", "portion_weight_g": "84.988", "portion_weight_oz": "2.998", "allergens": "None Listed", "ingredients": "Chicken Breast^, Canola Oil, Kosher Salt^, Black Pepper", "diet_tags": ["Avoiding Gluten", "Compass Fit Entrée"], "source": "Touchpoint; TSS Patient Items > Acute, Bridge, Catered Living"}, "alt_recipes": []}, {"name": "*Chicken Tenders", "price": "$3.00", "desc": "Salad protein add-on", "calories": "See Recipe Details", "rnum": "389.35", "alt_rnums": ["1084.31"], "recipe": {"recipe_num": "389.35", "recipe_name": "TSS Fried Chicken Tenders, Signature Item", "portion_size": "3 each", "portion_weight_g": "170.07", "portion_weight_oz": "5.999", "allergens": "Contains Mustard, Contains Wheat", "ingredients": "Chicken Breast, Water, All Purpose Flour^, Baking Powder^, Ground Paprika^, Garlic, Onion, Salt Free Lemon Pepper Seasoning^", "diet_tags": ["Compass Fit Entrée, Compass Fit Full Meal with Grain, Compass Fit Full Meal with Protein"], "source": "Touchpoint; TSS Retail Program-Central Kitchen > Drums and Flats"}, "alt_recipes": [{"recipe_num": "1084.31", "recipe_name": "TSS Chicken Tenders, Baked", "portion_size": "1 plate", "portion_weight_g": "129.274", "portion_weight_oz": "4.56", "allergens": "Contains Mustard, Contains Wheat", "ingredients": "Breaded Chicken^", "diet_tags": [], "source": "Touchpoint; TSS Patient Items > Acute, Catered Living"}]}, {"name": "*Shrimp", "price": "$3.00", "desc": "Salad protein add-on", "calories": "See Recipe Details", "rnum": "4811.46", "alt_rnums": [], "recipe": {"recipe_num": "4811.46", "recipe_name": "TSS Baked Shrimp with Herb Sauce (SB6 suitable)", "portion_size": "5 oz portion", "portion_weight_g": "128.271", "portion_weight_oz": "4.525", "allergens": "Contains Mustard, Contains Shellfish/Crustaceans, Contains Sulphites", "ingredients": "Shrimp^, Water, White Wine^, Lemon Juice^, Canola Oil, Yellow Onions, Carrots, Organic Celery, Water, Cornstarch, Mushrooms, Lemon Juice, Yellow Onions, Salt Free Garlic Herb Seasoning^, Parsley, Ground Paprika^, Parsley, Garlic, Kosher Salt^, Thyme, Lemon, Parsley, Bay Leaf, Basil, Oregano, Cilantro", "diet_tags": [], "source": "Touchpoint; TSS Patient Items > Acute, Catered Living"}, "alt_recipes": []}]}, {"name": "Sides ($2.00)", "items": [{"name": "SIDE SALAD", "price": "$2.00", "desc": "Fresh garden side salad", "calories": "See Recipe Details", "rnum": "135167.15", "alt_rnums": [], "recipe": {"recipe_num": "135167.15", "recipe_name": "TSS Classic Garden Green Side Salad (PT)", "portion_size": "1 cup", "portion_weight_g": "108.373", "portion_weight_oz": "3.823", "allergens": "None Listed", "ingredients": "Tomatoes, Chopped Lettuce, Spinach, Cucumber, Carrots", "diet_tags": ["Vegan", "Vegetarian", "Avoiding Gluten", "Compass Fit Side"], "source": "Touchpoint; TSS Patient Items > Acute, Catered Living"}, "alt_recipes": []}, {"name": "COLESLAW", "price": "$2.00", "desc": "Creamy homemade coleslaw", "calories": "See Recipe Details", "rnum": "22820.3", "alt_rnums": [], "recipe": {"recipe_num": "22820.3", "recipe_name": "TSS Homemade Coleslaw (LS)", "portion_size": "4 ounce", "portion_weight_g": "110.45", "portion_weight_oz": "3.896", "allergens": "Contains Egg, Contains Mustard, Contains Sulphites", "ingredients": "Cabbage, Mayonnaise^, Carrots, White Vinegar, Red Onions, Sugar, Lemon Juice^, Black Pepper", "diet_tags": ["Vegetarian"], "source": "Touchpoint; TSS Patient Items > Catered Living"}, "alt_recipes": []}, {"name": "FRESH FRUIT CUP", "price": "$2.00", "desc": "Fresh seasonal fruit cup", "calories": "61 Cal", "rnum": "5251.25", "alt_rnums": [], "recipe": {"recipe_num": "5251.25", "recipe_name": "TSS Fresh Fruit Cup", "portion_size": "1/2 cup", "portion_weight_g": "79.388", "portion_weight_oz": "2.8", "allergens": "None Listed", "ingredients": "Honeydew Melon, Grapes, Cantaloupe, Strawberries", "diet_tags": ["Vegan", "Vegetarian", "Avoiding Gluten", "Compass Fit Side"], "source": "Touchpoint; TSS Patient Items > Acute, Catered Living"}, "alt_recipes": []}, {"name": "FRENCH FRIES", "price": "$2.00", "desc": "Golden french fries", "calories": "See Recipe Details", "rnum": "67185.7", "alt_rnums": ["35691.4"], "recipe": {"recipe_num": "67185.7", "recipe_name": "TSS Baked French Fries", "portion_size": "4 ounce", "portion_weight_g": "113.398", "portion_weight_oz": "4.0", "allergens": "None Listed", "ingredients": "French Fries^", "diet_tags": ["Vegan", "Vegetarian", "Compass Fit Side"], "source": "Touchpoint; TSS Patient Items > Acute, Bridge, Catered Living"}, "alt_recipes": [{"recipe_num": "35691.4", "recipe_name": "TSS French Fries, 3/8\", Fried", "portion_size": "4-1/2 ounce", "portion_weight_g": "137.333", "portion_weight_oz": "4.844", "allergens": "None Listed", "ingredients": "French Fries^", "diet_tags": [], "source": "Touchpoint"}]}, {"name": "ONION RINGS", "price": "$2.00", "desc": "Crispy battered onion rings", "calories": "See Recipe Details", "rnum": "765.21", "alt_rnums": [], "recipe": {"recipe_num": "765.21", "recipe_name": "TSS Crispy Onion Rings", "portion_size": "1/2 cup", "portion_weight_g": "91.433", "portion_weight_oz": "3.225", "allergens": "Contains Milk, Contains Mustard, Contains Wheat", "ingredients": "Battered Onion Rings^, Kosher Salt^", "diet_tags": [], "source": "Touchpoint; TSS Retail Program-Signature Concepts > Grill and Co."}, "alt_recipes": []}, {"name": "SWEET FRIES", "price": "$2.00", "desc": "Crispy sweet potato fries", "calories": "See Recipe Details", "rnum": "765.19", "alt_rnums": [], "recipe": {"recipe_num": "765.19", "recipe_name": "TSS Crispy Sweet Potato Fries", "portion_size": "1/2 cup", "portion_weight_g": "98.21", "portion_weight_oz": "3.464", "allergens": "Contains Soy", "ingredients": "Sweet Potato Fries^, Kosher Salt^", "diet_tags": [], "source": "Touchpoint; TSS Retail Program-Signature Concepts > Grill and Co."}, "alt_recipes": []}]}, {"name": "From the Grill", "items": [{"name": "*SMASHED BURGER", "price": "$7.00", "desc": "All Beef Patty, LTO, Brioche Bun (Served with One Side Item)", "calories": "710 Cal", "rnum": "195418.8", "alt_rnums": [], "recipe": {"recipe_num": "195418.8", "recipe_name": "TSS Hamburger (PT)", "portion_size": "1 serving(s)", "portion_weight_g": "235.215", "portion_weight_oz": "8.297", "allergens": "Contains Milk, Contains Mustard, Contains Wheat, Contains Sesame", "ingredients": "Beef Patty, Brioche Bun^, Tomatoes, Pickles^, Cheddar Cheese^, Red Onions, Lettuce Leaf, Montreal Steak Seasoning^", "diet_tags": [], "source": "Touchpoint; TSS Patient Items > Acute, Catered Living"}, "alt_recipes": []}, {"name": "VEGGIE BURGER", "price": "$7.00 (Beyond +$2.00)", "desc": "Your Choice of Garden, Black Bean, or Beyond (for a $2 upcharge), LTO, Brioche Bun", "calories": "781 Cal", "rnum": "75735.2", "alt_rnums": ["16965.7", "84521.13"], "recipe": {"recipe_num": "75735.2", "recipe_name": "TSS Black Bean Burger on a Brioche Bun", "portion_size": "1 serving(s)", "portion_weight_g": "237.412", "portion_weight_oz": "8.374", "allergens": "Contains Egg, Contains Milk, Contains Soy, Contains Mustard, Contains Wheat, Contains Sesame", "ingredients": "Black Bean Burger^, Brioche Bun^, Red Onions, Tomatoes, Lettuce Leaf, Cooking Spray^", "diet_tags": ["Vegetarian"], "source": "Touchpoint; TSS Retail Program-Signature Concepts > Grill and Co."}, "alt_recipes": [{"recipe_num": "16965.7", "recipe_name": "TSS Veggie Garden Burger on Brioche Bun", "portion_size": "1 sandwich", "portion_weight_g": "169.248", "portion_weight_oz": "5.97", "allergens": "Contains Soy, Contains Mustard, Contains Wheat, Contains Sesame, Contains Sulphites", "ingredients": "Vegan Garden Burger^, Brioche Bun^", "diet_tags": ["Vegan", "Vegetarian"], "source": "Touchpoint"}, {"recipe_num": "84521.13", "recipe_name": "TSS Beyond Burger Patty", "portion_size": "1 each", "portion_weight_g": "114.231", "portion_weight_oz": "4.029", "allergens": "None Listed", "ingredients": "Meatless Burger^, Montreal Steak Seasoning^", "diet_tags": ["Vegan", "Vegetarian", "Avoiding Gluten", "Compass Fit Entrée"], "source": "Touchpoint"}]}, {"name": "*GRILLED CHICKEN SANDWICH", "price": "$7.00", "desc": "Grilled Chicken Breast, LTO, Brioche Bun (Served with One Side Item)", "calories": "758 Cal", "rnum": "37337.5", "alt_rnums": [], "recipe": {"recipe_num": "37337.5", "recipe_name": "TSS Grilled Chicken Breast Sandwich (PT)", "portion_size": "1 each", "portion_weight_g": "129.007", "portion_weight_oz": "4.551", "allergens": "Contains Egg, Contains Milk, Contains Soy, Contains Wheat", "ingredients": "Chicken Breast^, Hamburger Bun^, Kosher Salt^, Black Pepper", "diet_tags": ["Compass Fit Entrée, Compass Fit Full Meal with Grain, Compass Fit Full Meal with Protein"], "source": "Touchpoint; TSS Patient Items > Acute, Catered Living"}, "alt_recipes": []}, {"name": "*FRIED CHICKEN SANDWICH", "price": "$7.00", "desc": "Fried Chicken Breast, LTO, Brioche Bun (Served with One Side Item)", "calories": "760 Cal", "rnum": "6279.45", "alt_rnums": [], "recipe": {"recipe_num": "6279.45", "recipe_name": "TSS Fried Chicken Sandwich", "portion_size": "1 sandwich", "portion_weight_g": "391.639", "portion_weight_oz": "13.815", "allergens": "Contains Soy, Contains Mustard, Contains Wheat, Contains Sesame", "ingredients": "Chicken Patty^, Brioche Bun^, Tomatoes, Lettuce Leaf", "diet_tags": [], "source": "Touchpoint; TSS Retail Program-Signature Concepts > Grill and Co."}, "alt_recipes": []}, {"name": "PHILLY CHEESE STEAK", "price": "$7.00", "desc": "Shaved Ribeye Steak, Peppers, Onions, Provolone Cheese, Hoagie Roll", "calories": "815 Cal", "rnum": "44298.12", "alt_rnums": [], "recipe": {"recipe_num": "44298.12", "recipe_name": "TSS Philly Cheese Steak", "portion_size": "1 sandwich", "portion_weight_g": "312.447", "portion_weight_oz": "11.021", "allergens": "Contains Egg, Contains Milk, Contains Soy, Contains Wheat, Contains Tree Nuts", "ingredients": "Philly-Style Beef, Demi Baguette Roll^, Provolone Cheese^, Yellow Onions, Green Bell Peppers, Red Bell Peppers, Canola Oil, Cooking Spray^, Kosher Salt^, Black Pepper", "diet_tags": [], "source": "Touchpoint"}, "alt_recipes": []}, {"name": "PHILLY CHEESE CHICKEN", "price": "$7.00", "desc": "Chopped Chicken, Peppers, Onions, Provolone Cheese, Hoagie Roll", "calories": "680 Cal", "rnum": "5541.31", "alt_rnums": [], "recipe": {"recipe_num": "5541.31", "recipe_name": "TSS Chicken Philly Cheese Steak Sandwich", "portion_size": "1 each", "portion_weight_g": "308.901", "portion_weight_oz": "10.896", "allergens": "Contains Egg, Contains Milk, Contains Soy, Contains Wheat, Contains Tree Nuts", "ingredients": "Chicken Philly Meat^, Demi Baguette Roll^, Yellow Onions, Provolone Cheese^, Green Bell Peppers, Red Bell Peppers, Canola Oil, Kosher Salt^, Black Pepper", "diet_tags": [], "source": "Touchpoint; TSS Retail Program-Signature Concepts > Grill and Co."}, "alt_recipes": []}, {"name": "*CALIFORNIA CHICKEN CLUB", "price": "$7.00", "desc": "Grilled Chicken, Provolone, Avocado Spread, Bacon, LTO, Chipotle Ranch, Brioche Bun", "calories": "695 Cal", "rnum": "46049.22", "alt_rnums": [], "recipe": {"recipe_num": "46049.22", "recipe_name": "TSS California Chicken Sandwich", "portion_size": "1 sandwich", "portion_weight_g": "228.804", "portion_weight_oz": "8.071", "allergens": "Contains Egg, Contains Mustard, Contains Wheat, Contains Sesame, Contains Sulphites", "ingredients": "Chicken Breast^, Brioche Bun^, Avocado, Spring Lettuce Salad Mix, Mayonnaise^, Lemon Juice, Canola Oil, Italian Seasoning^, Sun-Dried Tomatoes^, Garlic, Kosher Salt^", "diet_tags": ["Compass Fit Full Meal with Grain, Compass Fit Full Meal with Protein"], "source": "Touchpoint; TSS Patient Items > Acute, Catered Living"}, "alt_recipes": []}]}, {"name": "Hot Sandwiches", "items": [{"name": "CLASSIC REUBEN", "price": "$7.00", "desc": "Corned Beef, Sauerkraut, Swiss Cheese, 1000 Island, Rye Bread", "calories": "655 Cal", "rnum": "24780.17", "alt_rnums": [], "recipe": {"recipe_num": "24780.17", "recipe_name": "TSS The Reuben", "portion_size": "1 sandwich", "portion_weight_g": "244.746", "portion_weight_oz": "8.633", "allergens": "Contains Egg, Contains Milk, Contains Mustard, Contains Wheat, Contains Sesame", "ingredients": "Corned Beef^, Seeded Rye Bread^, Sauerkraut^, 1000 Island Dressing^, Swiss Cheese^", "diet_tags": ["Contains Pork"], "source": "Touchpoint, TSS Retail Program-Signature Concepts; TSS Patient Items > Acute, Catered Living"}, "alt_recipes": []}, {"name": "*SHRIMP BLT WRAP", "price": "$7.00", "desc": "Tail-off Shrimp, Bacon, Lettuce, Tomato, Flour Tortilla, Chipotle Ranch Dressing", "calories": "828 Cal", "rnum": "158349", "alt_rnums": [], "recipe": {"recipe_num": "158349", "recipe_name": "TSS Blackened Shrimp BLT Croissant", "portion_size": "1 serving(s)", "portion_weight_g": "240.974", "portion_weight_oz": "8.5", "allergens": "Contains Egg, Contains Milk, Contains Soy, Contains Mustard, Contains Wheat, Contains Sesame, Contains Shellfish/Crustaceans, Contains Sulphites, Contains Tree Nuts", "ingredients": "Croissant^, Shrimp^, Shredded Lettuce, Tomatoes, Mayonnaise^, Canola Oil, Cajun Seasoning^, Creole Mustard^, Lemon Juice^, Red Onions, Bell Peppers, Capers^, Sriracha Hot Sauce^, Cilantro, Jalapeno, Salt Free Cajun Blend Seasoning^", "diet_tags": [], "source": "Touchpoint"}, "alt_recipes": []}, {"name": "*FRIED FISH SANDWICH", "price": "$7.00", "desc": "Fried fish on a Brioche Bun with Tartar sauce", "calories": "872 Cal", "rnum": "85048.33", "alt_rnums": [], "recipe": {"recipe_num": "85048.33", "recipe_name": "TSS Blackened Fish Sandwich", "portion_size": "1 each", "portion_weight_g": "221.237", "portion_weight_oz": "7.804", "allergens": "Contains Egg, Contains Fish, Contains Milk, Contains Soy, Contains Mustard, Contains Wheat, Contains Sesame, Contains Shellfish/Crustaceans, Contains Sulphites, Contains Tree Nuts", "ingredients": "Tilapia, Brioche Bun^, Shredded Lettuce, Mayonnaise^, Tomatoes, Canola Oil, Cajun Seasoning^, Creole Mustard^, Lemon Juice^, Red Onions, Bell Peppers, Capers^, Sriracha Hot Sauce^, Cilantro, Jalapeno, Salt Free Cajun Blend Seasoning^", "diet_tags": ["Compass Fit Full Meal with Grain, Compass Fit Full Meal with Protein"], "source": "Touchpoint; TSS Patient Items > Acute, Catered Living"}, "alt_recipes": []}, {"name": "*CHICKEN BLT WRAP", "price": "$7.00", "desc": "Chicken, Bacon, Lettuce, Tomato, Flour Tortilla, Chipotle Ranch Dressing", "calories": "907 Cal", "rnum": "121472.5", "alt_rnums": [], "recipe": {"recipe_num": "121472.5", "recipe_name": "TSS Chicken Bacon Ranch Wrap", "portion_size": "1 sandwich", "portion_weight_g": "333.408", "portion_weight_oz": "11.761", "allergens": "Contains Egg, Contains Milk, Contains Soy, Contains Mustard, Contains Wheat, Contains Sesame, Contains Sulphites, Contains Tree Nuts", "ingredients": "Chicken Breast^, Flour Tortilla^, Chopped Lettuce, Cheddar Cheese^, Bacon^, Tomatoes, Whole Buttermilk^, Italian Dressing^, Mayonnaise^, Salt Free Ranch Seasoning^, Kosher Salt^", "diet_tags": ["Contains Pork"], "source": "Touchpoint; TSS Retail Program-Signature Concepts > Market Street Deli"}, "alt_recipes": []}, {"name": "GRILLED CHEESE", "price": "$4.00", "desc": "Your choice of Swiss, Cheddar, Provolone, American Cheese. Served on your choice of bread", "calories": "664 Cal", "rnum": "1796.38", "alt_rnums": ["9035.24"], "recipe": {"recipe_num": "1796.38", "recipe_name": "TSS Texas Toast Grilled Cheese Sandwich", "portion_size": "1 sandwich", "portion_weight_g": "145.748", "portion_weight_oz": "5.141", "allergens": "Contains Milk, Contains Soy, Contains Wheat, Contains Sesame", "ingredients": "Texas Toast^, American Cheese^, Cooking Spray^", "diet_tags": ["Contains Pork"], "source": "Touchpoint; TSS Retail Program-Signature Concepts > Grill and Co."}, "alt_recipes": [{"recipe_num": "9035.24", "recipe_name": "TSS Grilled Cheese Sandwich on Udi's Bread", "portion_size": "1 sandwich", "portion_weight_g": "137.041", "portion_weight_oz": "4.834", "allergens": "Contains Egg, Contains Milk", "ingredients": "Gluten Free White Bread^, American Cheese^, Unsalted Butter", "diet_tags": ["Avoiding Gluten", "Contains Pork"], "source": "Touchpoint; TSS Patient Items > Acute, Catered Living"}]}]}, {"name": "Add-Ons", "items": [{"name": "Cheese", "price": "$0.50", "desc": "Choice of American, Cheddar, Swiss, or Provolone slice", "calories": "See Recipe Details", "rnum": "1748.24", "alt_rnums": ["1748.25", "1748.26"], "recipe": {"recipe_num": "1748.24", "recipe_name": "TSS American Cheese Slice, .5 oz", "portion_size": "1 slice", "portion_weight_g": "14.175", "portion_weight_oz": "0.5", "allergens": "Contains Milk", "ingredients": "American Cheese^", "diet_tags": ["Avoiding Gluten", "Contains Pork", "Compass Fit Snack"], "source": "Touchpoint; TSS Patient Items > Acute, Catered Living"}, "alt_recipes": [{"recipe_num": "1748.25", "recipe_name": "TSS Swiss Cheese Slice, .5 oz", "portion_size": "1 slice", "portion_weight_g": "14.175", "portion_weight_oz": "0.5", "allergens": "Contains Milk", "ingredients": "Swiss Cheese^", "diet_tags": ["Vegetarian", "Avoiding Gluten"], "source": "Touchpoint; TSS Patient Items > Acute, Catered Living"}, {"recipe_num": "1748.26", "recipe_name": "TSS Cheese, Cheddar, Mild, Pre-Sliced, .5 oz", "portion_size": "1 slice", "portion_weight_g": "14.175", "portion_weight_oz": "0.5", "allergens": "Contains Milk", "ingredients": "Cheddar Cheese^", "diet_tags": ["Vegetarian", "Avoiding Gluten"], "source": "Touchpoint; TSS Retail Program-Signature Concepts > Market Street Deli"}]}, {"name": "Grilled Onions", "price": "$0.50", "desc": "Caramelized / grilled onions", "calories": "See Recipe Details", "rnum": "45806.2", "alt_rnums": ["25245.2"], "recipe": {"recipe_num": "45806.2", "recipe_name": "TSS Caramelized Onions", "portion_size": "1 ounce", "portion_weight_g": "32.156", "portion_weight_oz": "1.134", "allergens": "None Listed", "ingredients": "Yellow Onions, Canola Oil", "diet_tags": ["Vegan", "Vegetarian", "Avoiding Gluten"], "source": "Touchpoint; TSS Patient Items > Acute, Catered Living; TSS Retail Program-Central Kitchen > Spud Shack"}, "alt_recipes": [{"recipe_num": "25245.2", "recipe_name": "TSS Grilled Onions", "portion_size": "2 tbsp", "portion_weight_g": "31.148", "portion_weight_oz": "1.099", "allergens": "None Listed", "ingredients": "Yellow Onions, Canola Oil, Kosher Salt^, Thyme", "diet_tags": ["Vegan", "Vegetarian", "Avoiding Gluten", "Compass Fit Side"], "source": "Touchpoint"}]}, {"name": "Bacon Slice", "price": "$1.00", "desc": "Crispy bacon slice add-on", "calories": "See Recipe Details", "rnum": "608.66", "alt_rnums": [], "recipe": {"recipe_num": "608.66", "recipe_name": "TSS Cooked Bacon 18/22 UNX", "portion_size": "1 slice", "portion_weight_g": "9.299", "portion_weight_oz": "0.328", "allergens": "None Listed", "ingredients": "Bacon^", "diet_tags": ["Contains Pork"], "source": "TSS Patient Items > Acute, Catered Living; TSS Retail Program-Signature Concepts > Breakfast at the Grill, Grill and Co., Market Street Deli; Touchpoint > Unox"}, "alt_recipes": []}]}]}];
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function renderDirectory() {
+      const root = document.getElementById('directoryRoot');
+      root.innerHTML = '';
+
+      MENU_DATA.forEach((periodObj, pIdx) => {
+        const totalItems = periodObj.sections.reduce((acc, s) => acc + s.items.length, 0);
+
+        const d1 = document.createElement('details');
+        d1.className = 'tree-level-1';
+        d1.dataset.period = periodObj.period.toLowerCase();
+
+        const s1 = document.createElement('summary');
+        s1.innerHTML = `
+          <div class="l1-left">
+            <span class="folder-icon">${pIdx === 0 ? 'AM' : 'PM'}</span>
+            <div>
+              <div class="l1-title">${escapeHtml(periodObj.period)}</div>
+              <div class="l1-sub">${escapeHtml(periodObj.subtitle)} &bull; ${periodObj.sections.length} categories (${totalItems} items)</div>
+            </div>
+          </div>
+          <span class="chevron">&#9654;</span>
+        `;
+        d1.appendChild(s1);
+
+        const body1 = document.createElement('div');
+        body1.className = 'l1-body';
+
+        periodObj.sections.forEach((secObj) => {
+          const d2 = document.createElement('details');
+          d2.className = 'tree-level-2';
+          d2.dataset.section = secObj.name.toLowerCase();
+
+          const s2 = document.createElement('summary');
+          s2.innerHTML = `
+            <div>
+              <span class="l2-title">${escapeHtml(secObj.name)}</span>
+              <span class="count-pill">${secObj.items.length}</span>
+            </div>
+            <span class="chevron">&#9654;</span>
+          `;
+          d2.appendChild(s2);
+
+          const body2 = document.createElement('div');
+          body2.className = 'l2-body';
+
+          secObj.items.forEach((item) => {
+            const rec = item.recipe || {};
+            const allergens = rec.allergens || 'None Listed';
+            const isNoAllergen = allergens.toLowerCase() === 'none listed';
+            const portionStr = rec.portion_size
+              ? `${rec.portion_size}${rec.portion_weight_oz ? ' (' + parseFloat(rec.portion_weight_oz).toFixed(1) + ' oz)' : ''}`
+              : 'Standard Serving';
+
+            const tagsHtml = (rec.diet_tags && rec.diet_tags.length > 0)
+              ? `<div class="tags-row">${rec.diet_tags.map(t => `<span class="diet-tag">${escapeHtml(t)}</span>`).join('')}</div>`
+              : '';
+
+            const altHtml = (item.alt_recipes && item.alt_recipes.length > 0)
+              ? `<div class="alt-note"><strong>Alternate Preparation Options:</strong> ${item.alt_recipes.map(a => `${escapeHtml(a.recipe_name)} (#${escapeHtml(a.recipe_num)} &mdash; Allergens: ${escapeHtml(a.allergens || 'None Listed')})`).join('; ')}</div>`
+              : '';
+
+            const searchBlob = [
+              periodObj.period,
+              secObj.name,
+              item.name,
+              item.desc,
+              item.calories,
+              rec.recipe_name,
+              allergens,
+              rec.ingredients,
+              (rec.diet_tags || []).join(' ')
+            ].join(' ').toLowerCase();
+
+            const d3 = document.createElement('details');
+            d3.className = 'tree-level-3';
+            d3.dataset.search = searchBlob;
+
+            const s3 = document.createElement('summary');
+            s3.innerHTML = `
+              <span class="dish-title">${escapeHtml(item.name)}</span>
+              <span class="dish-meta">
+                <span class="cal-badge">${escapeHtml(item.calories)}</span>
+                <span class="chevron">&#9654;</span>
+              </span>
+            `;
+            d3.appendChild(s3);
+
+            const card = document.createElement('div');
+            card.className = 'dish-card';
+            card.innerHTML = `
+              ${item.desc ? `<div class="dish-desc">${escapeHtml(item.desc)}</div>` : ''}
+              <div class="nutrition-grid">
+                <div class="nut-box">
+                  <div class="nut-label">Calories</div>
+                  <div class="nut-val">${escapeHtml(item.calories)}</div>
+                </div>
+                <div class="nut-box">
+                  <div class="nut-label">Standard Portion</div>
+                  <div class="nut-val">${escapeHtml(portionStr)}</div>
+                </div>
+                <div class="nut-box">
+                  <div class="nut-label">Menu Price</div>
+                  <div class="nut-val">${escapeHtml(item.price)}</div>
+                </div>
+              </div>
+              <div class="allergen-box ${isNoAllergen ? 'none' : ''}">
+                <strong>Allergens:</strong> ${escapeHtml(allergens)}
+              </div>
+              ${tagsHtml}
+              <div class="ingredients-box">
+                <strong>Ingredients:</strong> ${escapeHtml(rec.ingredients || 'Available upon request')}
+              </div>
+              ${altHtml}
+              <div class="recipe-ref">
+                <span>MenuWorks Ref: #${escapeHtml(rec.recipe_num || item.rnum)} (${escapeHtml(rec.recipe_name || item.name)})</span>
+              </div>
+            `;
+            d3.appendChild(card);
+            body2.appendChild(d3);
+          });
+
+          d2.appendChild(body2);
+          body1.appendChild(d2);
+        });
+
+        d1.appendChild(body1);
+        root.appendChild(d1);
+      });
+    }
+
+    function filterDirectory(query) {
+      const q = query.trim().toLowerCase();
+      const clearBtn = document.getElementById('clearSearch');
+      clearBtn.style.display = q ? 'block' : 'none';
+
+      let totalVisibleItems = 0;
+
+      document.querySelectorAll('.tree-level-1').forEach((d1) => {
+        let periodMatches = 0;
+        d1.querySelectorAll('.tree-level-2').forEach((d2) => {
+          let sectionMatches = 0;
+          d2.querySelectorAll('.tree-level-3').forEach((d3) => {
+            const match = !q || d3.dataset.search.includes(q);
+            d3.classList.toggle('hidden', !match);
+            if (match) {
+              sectionMatches++;
+              periodMatches++;
+              totalVisibleItems++;
+              if (q) d3.open = true;
+            } else if (!q) {
+              d3.open = false;
+            }
+          });
+          d2.classList.toggle('hidden', sectionMatches === 0);
+          if (q && sectionMatches > 0) d2.open = true;
+          if (!q) d2.open = false;
+        });
+        d1.classList.toggle('hidden', periodMatches === 0);
+        if (q && periodMatches > 0) d1.open = true;
+        if (!q) d1.open = false;
+      });
+
+      document.getElementById('emptyState').style.display = totalVisibleItems === 0 ? 'block' : 'none';
+    }
+
+    renderDirectory();
+
+    const searchInput = document.getElementById('searchInput');
+    searchInput.addEventListener('input', (e) => filterDirectory(e.target.value));
+
+    document.getElementById('clearSearch').addEventListener('click', () => {
+      searchInput.value = '';
+      filterDirectory('');
+      searchInput.focus();
+    });
+
+    document.getElementById('expandAllBtn').addEventListener('click', () => {
+      document.querySelectorAll('#directoryRoot details:not(.hidden)').forEach(d => d.open = true);
+    });
+
+    document.getElementById('collapseAllBtn').addEventListener('click', () => {
+      document.querySelectorAll('#directoryRoot details').forEach(d => d.open = false);
+    });
+  </script>
+</body>
+</html>
